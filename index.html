@@ -449,7 +449,7 @@ body.ph .controls .row > .dk::after { content: attr(data-s); font-size: 12px; }
 body.ph .controls .row > #b-near { order: 10; } body.ph .controls .row > #b-find { order: 11; } body.ph .controls .row > #b-gal { order: 12; }
 body.ph .controls .row > #b-tour { order: 13; } body.ph .controls .row > #b-more { order: 14; }
 body.ph #b-stop { position: fixed; right: var(--gutr); bottom: calc(var(--dock) + 8px); min-height: 44px; z-index: 4; }
-body.ph.thrust:not(.more) #b-stop { display: block; }
+body.ph.thrust:not(.more):not(.globe-big) #b-stop { display: block; }
 body.ph.thrust.has-card #b-stop { bottom: calc(var(--dock) + var(--bar) + 16px); }
 body.ph.more .controls { padding-top: 14px; max-height: 66dvh; overflow: auto; background: var(--panel); border-top: 1px solid rgba(241,238,232,.12); border-radius: 16px 16px 0 0;
   backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
@@ -5204,7 +5204,9 @@ function stepZoom(dt) {
 }
 const lightGain = () => Math.pow(zoom, 0.8);
 function resize() {
-  cssW = innerWidth; cssH = innerHeight;
+  // the canvas's own box, not innerWidth/innerHeight: in-app browsers (WKWebView with overlaid bars) report an innerHeight that
+  // differs from the fixed full-screen box, and a buffer sized from it is stretched onto the canvas (the globe then sits off its ring)
+  cssW = canvas.clientWidth || innerWidth; cssH = canvas.clientHeight || innerHeight;
   const w = Math.max(2, Math.round(cssW * DPR() * scale)), h = Math.max(2, Math.round(cssH * DPR() * scale));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   TAN = baseTan() / zoom;
@@ -5213,6 +5215,7 @@ function resize() {
 // resizing the canvas clears it, so do it right before drawing: resizing after a frame was drawn shows a blank frame (a flicker)
 let needResize = false;
 addEventListener("resize", () => { needResize = true; });
+new ResizeObserver(() => { needResize = true; }).observe(canvas);     // bars that slide in and out resize the box without a window resize
 // the number of control-button rows changes with screen width, so raise the title and cards to match that height
 const ctlEl = document.querySelector(".controls");
 const setCtl = () => { document.documentElement.style.setProperty("--ctl", ctlEl.offsetHeight + "px"); Globe.rect = null; };   // observer callbacks run after start-up, when Globe exists
@@ -6899,8 +6902,9 @@ function globeProj(b, l, s) {          // direction on the body -> [x, y, front?
   return [s / 2 + x / h * rr, s / 2 - y / h * rr, false];
 }
 function drawGlobe(W, H) {
-  const b = bodyOf(S.sys, Globe.ref), el = $("g-view").getBoundingClientRect(), k = W / canvas.clientWidth;
-  const s = Math.round(el.width * k), x0 = Math.round(el.left * k), y0 = Math.round(H - el.bottom * k);
+  const b = bodyOf(S.sys, Globe.ref), el = $("g-view").getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+  const kx = W / cr.width, ky = H / cr.height;       // buffer pixels per CSS pixel, each way (equal unless the box changed since the last resize)
+  const s = Math.round(el.width * kx), x0 = Math.round((el.left - cr.left) * kx), y0 = Math.round(H - (el.bottom - cr.top) * ky);
   if (s < 8 || !globeSysU) return;
   const v = globeBasis(b), U = P.sys.u, R = b.R;
   gl.useProgram(P.sys.p); gl.bindVertexArray(emptyVao);
@@ -6958,7 +6962,7 @@ function spotInfo(b, bp, l) {  // what a spot is like: [coordinates, sea or heig
 }
 // on a phone the globe rests as a small disc; a tap opens it (and it opens by itself the first time)
 const globeMini = () => PH.on && !$("globe").classList.contains("big");
-function globeBig(o) { $("globe").classList.toggle("big", o); Globe.rect = null; }
+function globeBig(o) { $("globe").classList.toggle("big", o); document.body.classList.toggle("globe-big", o); Globe.rect = null; }
 function globeShow(on) {
   Globe.vis = on; $("globe").hidden = !on; Globe.rect = null;
   if (!on) { globeBig(false); return; }
