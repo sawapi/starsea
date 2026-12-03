@@ -288,14 +288,6 @@ button.chip kbd { font-family: var(--f-mono); font-size: 10px; color: var(--ink-
 body.on-ground .title { opacity: 0; pointer-events: none; }
 body.on-ground .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 72px); }
 @media (prefers-reduced-motion: reduce) { .globe .g-view.pulse { animation: none; box-shadow: 0 0 0 2px var(--ember); } }
-@media (max-width: 720px) {
-  /* phones: the card and the controls fill the bottom, so the globe sits under the readouts at the top left */
-  .globe { left: 12px; top: calc(env(safe-area-inset-top, 0px) + 186px); bottom: auto; align-items: flex-start; gap: 12px; }
-  .globe .g-view { width: 128px; height: 128px; }
-  .globe .g-home { right: auto; left: 42px; bottom: -54px; }    /* under the globe, off the planet */
-  .globe .g-side { max-width: calc(100vw - 128px - 48px); }
-  body.on-ground .toast { top: calc(env(safe-area-inset-top, 0px) + 388px); }
-}
 #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 9; transition: opacity .5s ease-out; }
 #flash.on { opacity: .35; transition: none; }
 .log-f { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px 0; }
@@ -379,37 +371,136 @@ body.on-ground .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 
 body.hide-ui #rotc { opacity: 0; }
 body.rot-on .title { opacity: 0; }
 
-@media (max-width: 760px) {
-  .finder { top: calc(env(safe-area-inset-top, 0px) + 10px); }
-  .title { bottom: calc(var(--ctl, 120px) + 20px); }
-  .lede { font-size: 12.5px; }
-  .tele { font-size: 10.5px; row-gap: 3px; }
-  .tele .opt { display: none; }
-  .tele .big { font-size: 19px; }
-  .row .spacer { display: none; }
-  button.chip kbd { display: none; }
-  .hint { white-space: normal; width: 86vw; text-align: center; top: auto; bottom: calc(var(--ctl, 120px) + 30px); }
-  body.has-card .hint, body.more .hint { opacity: 0; }
-  .how li { grid-template-columns: 1fr; gap: 4px; }
-  .card { left: 12px; right: 12px; width: auto; bottom: calc(var(--ctl, 100px) + 8px); max-height: 52vh; padding: 12px 14px; }
-  .card h2 { font-size: 22px; }
-  .card .cat { margin-bottom: 8px; }
-  .card .more-t { display: inline-block; position: absolute; top: 12px; right: 12px; font-size: 11.5px; padding: 5px 11px; }
-  .card:not(.open) dl, .card:not(.open) .desc { display: none; }
-  .card .kids { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; }
-  .card .kids .lbl { display: none; }
-  .m-only { display: inline-block; }
-  .controls .sec { display: none; }
-  body.more .controls .sec { display: inline-block; }
-  body.more .card { display: none; }
-  .thr-bar { display: none; }
-  .controls { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
-  body.has-card .title { opacity: 0; }
-  .rot { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--ctl, 100px) + 8px); max-height: 46vh; padding: 12px 14px; }
-  .rot h3 { font-size: 17px; margin-bottom: 6px; }
-  .rot .desc { display: none; }
-  body.has-card .rot, body.more .rot { display: none; }
-  .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 140px); }
+/* ---------- Phones ----------
+   body.ph is set from JS by one media query (narrower than 761 px, or a landscape phone no taller than 500 px), so every rule
+   here is scoped to it and the desktop never sees any of them. The sky should own the screen: the readouts shrink to two lines
+   (tap for all), the card becomes a one-line destination bar (tap ⌃ for the details), the controls a one-row dock (⋯ opens a
+   sheet with the rest), and the landing globe a small disc (tap to open). Touch targets are 44 px. */
+.ph-only, .globe .g-min, .finder .f-x { display: none; }
+body.ph { --gut: max(12px, calc(env(safe-area-inset-left, 0px) + 8px)); --gutr: max(12px, calc(env(safe-area-inset-right, 0px) + 8px));
+  --dock: calc(44px + max(10px, env(safe-area-inset-bottom, 0px)) + 10px); --bar: 56px; --ease: cubic-bezier(.2,.7,.1,1); }
+body.ph button.chip kbd { display: none; }
+body.ph .title { left: var(--gut); bottom: calc(var(--dock) + 20px); }
+body.ph .lede { font-size: 12.5px; }
+body.ph.has-card .title { opacity: 0; }
+body.ph .how li { grid-template-columns: 1fr; gap: 4px; }
+body.ph #marks { clip-path: inset(0 0 calc(var(--dock) + var(--bar) + 8px) 0); }
+/* readouts: speed and where you are; tap for the rest */
+body.ph .tele { display: block; top: calc(env(safe-area-inset-top, 0px) + 4px); right: calc(var(--gutr) - 8px); max-width: 64vw; padding: 6px 8px; border-radius: 14px;
+  font-size: 11px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .22s var(--ease); }
+body.ph .tele dt, body.ph .tele dd { display: none; }
+body.ph .tele .big { font-size: 17px; margin-bottom: 2px; }
+body.ph .tele .big small { display: none; }
+body.ph .tele.ap .big small { display: block; }
+body.ph .tele.idle .big { display: none; }
+body.ph .tele #t-sys { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-dim); min-width: 0; }
+body.ph .tele #t-sys::after { content: " ⌄"; color: var(--ink-dim); font-family: var(--f-body); font-size: 12px; }
+body.ph .tele:focus-visible { outline: 2px solid var(--ember); outline-offset: 0; }
+body.ph .tele.open { display: grid; row-gap: 4px; column-gap: 14px; padding: 12px 14px; background: var(--panel); z-index: 6;
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); border: 1px solid rgba(241,238,232,.12); }
+body.ph .tele.open .big { display: block; }
+body.ph .tele.open dt, body.ph .tele.open dd { display: block; }
+body.ph .tele.open .opt { display: none; }
+body.ph .tele.open #t-sys { -webkit-line-clamp: unset; color: var(--ink); }
+body.ph .tele.open { max-width: calc(100vw - 24px); box-sizing: border-box; }
+body.ph .tele.open dd { white-space: nowrap; }
+body.ph .tele.open dt { color: var(--ink-dim); }
+body.ph .tele.open #t-sys { white-space: normal; }
+body.ph .tele.open #t-sys::after { content: none; }
+body.ph .tele.open .big::before { content: "⌃"; float: left; font-size: 15px; color: var(--ink-dim); }
+/* the card as a destination bar: name, one action, details, deselect */
+body.ph .card { left: var(--gut); right: var(--gutr); width: auto; bottom: calc(var(--dock) + 8px); max-height: 58dvh; box-sizing: border-box; padding: 12px 14px; }
+body.ph .card .more-t { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; font-size: 0; }
+body.ph .card .more-t::before { content: "⌃"; font-size: 17px; line-height: 1; transform: translateY(3px); }
+body.ph .card:not(.open) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 4px; align-items: center; min-height: var(--bar); padding: 6px 6px 6px 14px; overflow: hidden; }
+body.ph .card:not(.open) > .cat, body.ph .card:not(.open) > dl, body.ph .card:not(.open) > .desc, body.ph .card:not(.open) > .kids { display: none; }
+body.ph .card:not(.open) .row { display: contents; }
+body.ph .card:not(.open) #c-kind { grid-column: 1; grid-row: 1; margin: 0; font-size: 10px; letter-spacing: .14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ph .card:not(.open) #c-name { grid-column: 1; grid-row: 2; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+body.ph .card:not(.open) #c-go, body.ph .card:not(.open) #c-land { display: none; }
+body.ph .card:not(.open) #c-pri:not([hidden]) { display: inline-block; grid-column: 2; grid-row: 1 / 3; min-height: 44px; padding: 0 16px; }
+body.ph .card:not(.open) .more-t { grid-column: 3; grid-row: 1 / 3; }
+body.ph .card:not(.open) #c-x { grid-column: 4; grid-row: 1 / 3; width: 44px; height: 44px; padding: 0; font-size: 0; }
+body.ph .card:not(.open) #c-x::before { content: "×"; font-size: 21px; line-height: 1; }
+body.ph .card.arr #c-kind { font-size: 0; }
+body.ph .card.arr #c-kind::after { content: attr(data-arr); font-size: 10px; color: var(--ember); }
+body.ph .card.open { overflow: auto; }
+body.ph .card.open .more-t { position: absolute; top: 6px; right: 6px; }
+body.ph .card.open .more-t::before { content: "⌄"; transform: translateY(-3px); }
+body.ph .card.open h2 { font-size: 22px; padding-right: 44px; }
+body.ph .card.open .cat { margin-bottom: 8px; }
+body.ph .card.open .kids { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; }
+body.ph .card.open .kids .lbl { display: none; }
+body.ph .card.open .row .chip { min-height: 44px; }
+body.ph .card.open .row { position: sticky; bottom: -12px; margin: 0 -14px -12px; padding: 8px 14px 12px; background: rgba(10,12,22,.96); border-top: 1px solid rgba(241,238,232,.08); }
+body.ph.more .card { display: none; }
+/* the dock: five actions in one row; ⋯ turns the whole dock into a sheet with the rest above it */
+body.ph .controls { padding: 0 var(--gutr) max(10px, env(safe-area-inset-bottom, 0px)) var(--gut); }
+body.ph .controls .row { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 6px; }
+body.ph .controls .row > * { display: none; }
+body.ph .controls .row > .dk { display: block; grid-column: span 3; order: 2; min-height: 44px; padding: 0 2px; font-size: 0; overflow: hidden; }
+body.ph .controls .row > .dk::after { content: attr(data-s); font-size: 12px; }
+body.ph .controls .row > #b-near { order: 10; } body.ph .controls .row > #b-find { order: 11; } body.ph .controls .row > #b-gal { order: 12; }
+body.ph .controls .row > #b-tour { order: 13; } body.ph .controls .row > #b-more { order: 14; }
+body.ph #b-stop { position: fixed; right: var(--gutr); bottom: calc(var(--dock) + 8px); min-height: 44px; z-index: 4; }
+body.ph.thrust:not(.more) #b-stop { display: block; }
+body.ph.thrust.has-card #b-stop { bottom: calc(var(--dock) + var(--bar) + 16px); }
+body.ph.more .controls { padding-top: 14px; max-height: 66dvh; overflow: auto; background: var(--panel); border-top: 1px solid rgba(241,238,232,.12); border-radius: 16px 16px 0 0;
+  backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
+body.ph.more .controls .row > :is(.sec, #b-slow, #thr, #b-fast, #b-lang) { display: block; grid-column: span 5; order: 1; min-height: 44px; padding: 4px 6px; font-size: 12px; white-space: normal; line-height: 1.3; }
+body.ph.more .controls .row > #thr { display: grid; place-items: center; }
+body.ph.more .controls .row > #b-near { grid-column: 1 / span 3; margin-top: 6px; }
+body.ph.more .controls .row > .dk { margin-top: 6px; }
+body.ph .controls .row > [hidden] { display: none !important; }
+/* hints and messages */
+body.ph .hint { text-wrap: balance; white-space: normal; left: var(--gut); right: var(--gutr); transform: none; text-align: center; top: auto; bottom: calc(var(--dock) + var(--bar) + 16px); font-size: 12px; }
+body.ph.more .hint, body.ph.on-ground .hint { opacity: 0; }
+body.ph .toast { left: var(--gut); right: var(--gutr); margin: 0 auto; width: fit-content; max-width: none; box-sizing: border-box; top: calc(env(safe-area-inset-top, 0px) + 64px); bottom: auto; transform: translateY(-8px); }
+body.ph .toast.on { transform: none; }
+body.ph.tele-open .toast { opacity: 0; }
+/* the landing globe: a small disc above the bar, tap to open it */
+body.ph .globe { left: var(--gut); top: auto; bottom: calc(var(--dock) + var(--bar) + 24px); align-items: flex-end; gap: 10px; }
+body.ph .globe .g-view { width: 52px; height: 52px; cursor: pointer; }
+body.ph .globe:not(.big) .g-side, body.ph .globe:not(.big) .g-home, body.ph .globe:not(.big) .g-view i, body.ph .globe:not(.big) .g-sky { display: none; }
+body.ph .globe.big .g-view { width: 148px; height: 148px; cursor: crosshair; }
+body.ph .globe.big .g-min { display: grid; place-items: center; position: absolute; left: -10px; top: -10px; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 17px; color: var(--ink); cursor: pointer;
+  background: rgba(8,10,20,.72); border: 1px solid rgba(241,238,232,.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body.ph .globe .g-side { max-width: calc(100vw - 148px - 40px); }
+body.ph .globe .g-btns .chip { min-height: 44px; }
+body.ph.finding .tele, body.ph.finding .globe { display: none; }
+/* never let the globe sit under (and steal taps from) a sheet, the open card or the open readouts */
+body.ph.more .globe, body.ph.card-open .globe, body.ph.tele-open .globe { visibility: hidden; pointer-events: none; }
+/* search, photo mode */
+body.ph .finder { top: calc(env(safe-area-inset-top, 0px) + 10px); }
+body.ph .finder .f-x { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; font-size: 20px; flex: none; }
+body.ph .finder input { min-height: 44px; box-sizing: border-box; }
+body.ph .finder input::-webkit-search-cancel-button { display: none; }
+body.ph .finder ul { max-height: 45dvh; overflow: auto; }
+body.ph .photo { left: var(--gut); right: var(--gutr); width: auto; margin: 0 auto; transform: none; }
+body.ph .photo .ph-row { flex-wrap: nowrap; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(6,8,16,.72); }   /* a backdrop filter would trap the fixed × inside the row */
+body.ph .photo .ph-row .chip { min-height: 44px; }
+body.ph #ph-x { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: var(--gutr); width: 44px; height: 44px; padding: 0; font-size: 0; }
+body.ph #ph-x::before { content: "×"; font-size: 21px; line-height: 1; }
+/* .rot: the rotation-curve panel shares the bottom with the bar */
+body.ph .rot { left: var(--gut); right: var(--gutr); width: auto; top: auto; bottom: calc(var(--dock) + 8px); max-height: 46vh; padding: 12px 14px; }
+body.ph .rot h3 { font-size: 17px; margin-bottom: 6px; }
+body.ph .rot .desc { display: none; }
+body.ph.has-card .rot, body.ph.more .rot { display: none; }
+@media (prefers-reduced-motion: reduce) { body.ph .tele, body.ph .toast { transition: none; } }
+/* landscape phones: the dock on the right, the bar on the left, both on the bottom edge */
+@media (max-height: 500px) {
+  body.ph .controls { left: auto; width: min(420px, 52vw); box-sizing: border-box; }
+  body.ph.more .controls { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); }
+  body.ph .card { right: auto; width: min(380px, 44vw); bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  body.ph .card.open { left: auto; right: var(--gutr); top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: calc(var(--dock) + 8px); width: min(360px, 46vw); max-height: none; }
+  body.ph #marks { clip-path: inset(0 0 calc(var(--dock) + 8px) 0); }
+  body.ph .globe { bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + var(--bar) + 8px); }
+  body.ph .globe.big .g-view { width: 120px; height: 120px; }
+  body.ph .globe .g-side { max-width: calc(52vw - 120px); }
+  body.ph .hint { left: var(--gut); right: auto; max-width: 50vw; text-align: left; top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; }
+  body.ph .tele { max-width: 40vw; }
+  body.ph .toast { top: calc(env(safe-area-inset-top, 0px) + 10px); max-width: 50vw; }
+  body.ph.thrust #b-stop, body.ph.thrust.has-card #b-stop { bottom: calc(var(--dock) + 8px); }
 }
 @media (max-height: 600px) {
   .lede { display: none; }
@@ -431,7 +522,7 @@ body.rot-on .title { opacity: 0; }
   <p class="lede" data-i18n="lede" data-i18n-html>この宇宙には、保存されたデータがひとつもありません。銀河の渦も、星の位置と色も、惑星の海や雲や環も、<b>すべて座標から数式で決まります</b>。同じ場所へ行けば、何度でも同じ星に出会えます。</p>
 </section>
 
-<dl class="tele hud" aria-live="off">
+<dl class="tele hud" id="tele" aria-live="off">
   <div class="big" id="t-spd">静止<small>SPEED</small></div>
   <dt data-i18n="t_pos">現在地</dt><dd id="t-pos">—</dd>
   <dt data-i18n="t_region">宙域</dt><dd id="t-reg">—</dd>
@@ -445,7 +536,7 @@ body.rot-on .title { opacity: 0; }
 <div class="hint hud" id="hint" data-i18n="hint">ドラッグで見回す ・ 星や惑星をクリックして選ぶ ・ 右ドラッグ（2本指）で選んだ天体の周りを回る ・ Enter でそこへ向かう ・ W / S で前進と減速</div>
 
 <aside class="card hud" id="card" hidden aria-live="polite">
-  <p class="eyebrow" id="c-kind">恒星</p>
+  <p class="eyebrow" id="c-kind" data-arr="">恒星</p>
   <h2 id="c-name">—</h2>
   <p class="cat" id="c-cat"></p>
   <button class="chip more-t" id="c-more" aria-expanded="false">詳しく</button>
@@ -453,9 +544,10 @@ body.rot-on .title { opacity: 0; }
   <p class="desc" id="c-desc"></p>
   <div class="kids" id="c-kids"></div>
   <div class="row">
+    <button class="chip primary ph-only" id="c-pri" hidden></button>
     <button class="chip primary" id="c-go">ここへ向かう<kbd>Enter</kbd></button>
     <button class="chip" id="c-land" hidden>降りる</button>
-    <button class="chip" id="c-x"><span data-i18n="unselect">選択を外す</span><kbd>Esc</kbd></button>
+    <button class="chip" id="c-x" data-i18n-aria="unselect" aria-label="選択を外す"><span data-i18n="unselect">選択を外す</span><kbd>Esc</kbd></button>
   </div>
 </aside>
 
@@ -479,11 +571,11 @@ body.rot-on .title { opacity: 0; }
     <div class="thr-bar" aria-hidden="true"><i id="thr-i"></i></div>
     <span class="thr" id="thr">推力 0%</span>
     <button class="chip" id="b-fast" data-i18n-aria="thr_up" aria-label="推力を上げる">＋</button>
-    <button class="chip" id="b-near"><span data-i18n="near">近くの星へ</span><kbd>N</kbd></button>
-    <button class="chip" id="b-gal">銀河を外から見る<kbd>G</kbd></button>
-    <button class="chip" id="b-find"><span data-i18n="find">名前で探す</span><kbd>/</kbd></button>
-    <button class="chip" id="b-tour"><span data-i18n="tour">眺めモード</span><kbd>V</kbd></button>
-    <button class="chip m-only" id="b-more" aria-expanded="false">その他</button>
+    <button class="chip dk" id="b-near"><span data-i18n="near">近くの星へ</span><kbd>N</kbd></button>
+    <button class="chip dk" id="b-gal">銀河を外から見る<kbd>G</kbd></button>
+    <button class="chip dk" id="b-find"><span data-i18n="find">名前で探す</span><kbd>/</kbd></button>
+    <button class="chip dk" id="b-tour"><span data-i18n="tour">眺めモード</span><kbd>V</kbd></button>
+    <button class="chip m-only dk" id="b-more" aria-expanded="false">その他</button>
     <button class="chip sec" id="b-zoom">望遠鏡 ×1<kbd>Z</kbd></button>
     <button class="chip sec" id="b-time">時の流れ 1 時間/秒<kbd>T</kbd></button>
     <button class="chip sec" id="b-link"><span data-i18n="link">現在地を記録</span><kbd>L</kbd></button>
@@ -503,6 +595,7 @@ body.rot-on .title { opacity: 0; }
   <form id="f-form" autocomplete="off">
     <input id="f-q" type="search" enterkeyhint="search" data-i18n-ph="f_ph" placeholder="星の名前（例：アリア / Aria）" aria-label="星の名前">
     <button class="chip primary" data-i18n="f_go">探す</button>
+    <button type="button" class="chip f-x" id="f-x" data-i18n-aria="close" aria-label="閉じる">×</button>
   </form>
   <div class="bar" id="f-bar" hidden><i id="f-bari"></i></div>
   <p class="st" id="f-st" role="status"></p>
@@ -512,6 +605,7 @@ body.rot-on .title { opacity: 0; }
 <div class="globe hud" id="globe" hidden>
   <div class="g-wrap">
     <div class="g-view" id="g-view" tabindex="0" role="application" data-i18n-aria="gAria" aria-label="惑星の地球儀" aria-describedby="g-tip"><canvas class="g-night" id="g-night" aria-hidden="true"></canvas><span class="g-sky" id="g-sky"></span><i class="g-land" id="g-land"></i><i class="g-cone" id="g-cone"></i><i class="g-me" id="g-me"></i><i class="g-pin" id="g-pin"></i></div>
+    <button class="g-min" id="g-min" data-i18n-aria="gMin" aria-label="地球儀を縮める">⌄</button>
     <button class="g-home" id="g-home" data-i18n-aria="gHome" aria-label="現在地に戻す">◎</button>
   </div>
   <div class="g-side">
@@ -562,6 +656,8 @@ body.rot-on .title { opacity: 0; }
 (() => {
 "use strict";
 const $ = (id) => document.getElementById(id);
+// phones: one media query switches body.ph (see the CSS); setPh() keeps PH.on current
+const PH = { q: matchMedia("(max-width: 760px), (max-height: 500px)"), on: false, pri: null, arrT: 0 };
 
 // =====================================================================
 // strings (Japanese / English)
@@ -575,14 +671,17 @@ const I18N = {
     canvas: "リアルタイムに描画される銀河と星系",
     t_pos: "現在地", t_gc: "銀河の中心から", t_near: "最寄りの星", t_where: "いる場所", t_region: "宙域", t_res: "描画",
     hint: "ドラッグで見回す ・ 星や惑星をクリックして選ぶ ・ 右ドラッグ（2本指）で選んだ天体の周りを回る ・ Enter でそこへ向かう ・ W / S で前進と減速",
+    hintTouch: "ドラッグで見回す ・ 天体をタップして選ぶ ・ 2本指で周りを回る", tourOnTouch: "眺めモードです。画面をタップすると終わります。", photoHintTouch: "ドラッグで構図を決めて「撮る」",
+    onGround: (n, a) => `${n} の地表 · 高度 ${a}`, arrivedShort: "着きました", gMin: "地球儀を縮める",
+    sNear: "近くの星", sFind: "探す", sGal: "銀河", sGalBack: "星へ戻る", sTour: "眺める", sMore: "⋯", sMoreClose: "閉じる",
     more_t: "詳しく", less_t: "閉じる", go: "ここへ向かう", unselect: "選択を外す",
     stop: "止まる", thr_down: "推力を下げる", thr_up: "推力を上げる", near: "近くの星へ", gal: "銀河を外から見る", gal_back: "もとの星へ戻る",
     more: "その他", more_close: "とじる", link: "現在地を記録", zoom: (z) => `望遠鏡 ×${z}`, snd_on: "音を鳴らす", snd_off: "音を止める",
     gAria: "惑星の地球儀（O キーで操作）。矢印キーで回し、Enter で真ん中にピンを立てる", gHome: "現在地に戻す", gTip: "回して、降りたい場所をタップ\n白い点が現在地（扇は向いている方向）、灰色の丸は月が真上に来る場所", gKeys: "矢印キーで回す · Enter で真ん中にピン · Home で現在地 · Esc でピンを外す", gFly: "移動中…", gDown: "真下に降りています…", gGo: "ここに降りる", gLand: (km) => `近くの陸に降りる（約 ${km} km 先）`, gSeaGo: "海に降りる", gCancel: "やめる", gSea: "海の上", gElev: (m) => `標高 ${m} m`,
-    gHello: "左下の地球儀で、降りる場所を選べます", gStopped: (n, d) => `取りやめて、真下に降りました（${d}）`, gDay: "いまは昼", gNight: "いまは夜", gTwi: "いまは朝か夕方", gCoord: (la, lo) => `${la >= 0 ? "北緯" : "南緯"} ${Math.abs(la).toFixed(0)}° · ${lo >= 0 ? "東経" : "西経"} ${Math.abs(lo).toFixed(0)}°`,
+    gHello: "地球儀で、降りる場所を選べます", gStopped: (n, d) => `取りやめて、真下に降りました（${d}）`, gDay: "いまは昼", gNight: "いまは夜", gTwi: "いまは朝か夕方", gCoord: (la, lo) => `${la >= 0 ? "北緯" : "南緯"} ${Math.abs(la).toFixed(0)}° · ${lo >= 0 ? "東経" : "西経"} ${Math.abs(lo).toFixed(0)}°`,
     gArrive: (n, c, d) => `${n} の ${c} に降り立ちました（${d}）`,
     warmCt: "計算した星 {n}",
-    land: "降りる", orbitUp: "宇宙へ戻る", above: (n, a) => `${n} の上空 · 高度 ${a}`, windNow: (v) => ` · 風 ${v} m/s`,
+    land: "降りる", orbitUp: "宇宙へ戻る", above: (n, a) => `${n} の上空 · 高度 ${a}`, windNow: (v) => ` · 風 ${v} m/s`,
     wind: "風", windV: (v, storm) => `平均 秒速 ${v} m` + (storm ? "（砂嵐）" : ""),
     tour: "眺めモード", tourOn: "眺めモードです。画面を押すか、なにかキーを押すと終わります。",
     find: "名前で探す", f_ph: "星の名前（例：アリア / Aria）", f_go: "探す",
@@ -602,7 +701,7 @@ const I18N = {
     tagHab: "住めそう", tagLanded: "降りた", whenAgo: (n, u) => n === 0 ? "たった今" : `${n} ${u}前`, whenU: ["分", "時間", "日"],
     photo: "写真モード", photoHint: "ドラッグで構図を決めて「撮る」 ・ Z で望遠鏡 ・ Esc で戻る", photoShoot: "撮る", photoExit: "終わる",
     photoEv: (v) => `明るさ ${v}`, evUp: "明るくする", evDown: "暗くする", photoOk: "写真を保存しました", photoNo: "写真を保存できませんでした", system: (n, d) => `${n} 星系 · ${d} AU`,
-    res: (a, b) => `${a}% · 背景 ${b}%`, kly: " 千光年", ly: " 光年",
+    res: (a, b) => `${a}% · 背景 ${b}%`, kly: " 千光年", ly: " 光年",
     stopped: "静止", kms: (v) => `秒速 ${v} km`, c: (v) => `光速の ${v} 倍`,
     spec: (id, sub, Tk) => id === "gK" ? (Tk < 3900 ? "M 型 巨星" : "K 型 巨星") : id === "WD" ? "DA 型" : `${id}${sub} 型`,
     cls: { M: ["赤色矮星", "小さく暗い赤い星。宇宙でいちばんありふれた種類です。"], K: ["橙色の星", "太陽より少し小さく、穏やかに長く燃える星。"], G: ["黄色い星", "太陽と同じ型の星。"], F: ["黄白色の星", "太陽より少し熱く、明るい星。"], A: ["白い星", "白く強く輝く星。寿命は太陽よりずっと短い。"], B: ["青白い星", "非常に熱く明るい星。遠くからでもよく目立ちます。"], O: ["青い大質量星", "宇宙で最も明るい星のひとつ。数百万年で燃え尽きます。"], gK: ["赤色巨星", "寿命の終わりに大きく膨らんだ星。内側の惑星はのみ込まれました。"], WD: ["白色矮星", "燃え尽きた星の芯。地球ほどの大きさしかありません。"] },
@@ -650,14 +749,17 @@ const I18N = {
     canvas: "A galaxy and its star systems, rendered in real time",
     t_pos: "Position", t_gc: "From galactic centre", t_near: "Nearest star", t_where: "Location", t_region: "Region", t_res: "Resolution",
     hint: "Drag to look around · Click a star or planet to select · Right-drag (two fingers) to circle it · Enter to travel · W / S to speed up or slow down",
+    hintTouch: "Drag to look · Tap a star or planet · Two fingers to orbit", tourOnTouch: "Sightseeing. Tap the screen to stop.", photoHintTouch: "Drag to frame, then Shoot",
+    onGround: (n, a) => `On ${n} · altitude ${a}`, arrivedShort: "Arrived", gMin: "Shrink the globe",
+    sNear: "Nearby", sFind: "Find", sGal: "Galaxy", sGalBack: "Back", sTour: "Tour", sMore: "⋯", sMoreClose: "Close",
     more_t: "Details", less_t: "Close", go: "Travel here", unselect: "Deselect",
     stop: "Stop", thr_down: "Less thrust", thr_up: "More thrust", near: "Nearest star", gal: "View the galaxy from outside", gal_back: "Back to my star",
     more: "More", more_close: "Close", link: "Save location", zoom: (z) => `Telescope ×${z}`, snd_on: "Sound on", snd_off: "Sound off",
     gAria: "Planet globe (O to focus). Arrow keys spin it, Enter drops a pin in the middle", gHome: "Back to where I am", gTip: "Spin it and tap where to land\nWhite dot: you (the fan shows where you face). Grey disc: where the moon is overhead", gKeys: "Arrows spin · Enter drops a pin · Home goes back · Esc lifts the pin", gFly: "On the way…", gDown: "Coming straight down…", gGo: "Land here", gLand: (km) => `Land on the nearest shore (~${km} km)`, gSeaGo: "Land at sea", gCancel: "Cancel", gSea: "at sea", gElev: (m) => `${m} m above sea level`,
-    gHello: "Pick a landing spot on the globe at the bottom left", gStopped: (n, d) => `Called off; came straight down (${d})`, gDay: "daytime now", gNight: "night now", gTwi: "dawn or dusk now", gCoord: (la, lo) => `${Math.abs(la).toFixed(0)}°${la >= 0 ? "N" : "S"} · ${Math.abs(lo).toFixed(0)}°${lo >= 0 ? "E" : "W"}`,
+    gHello: "Pick a landing spot on the globe", gStopped: (n, d) => `Called off; came straight down (${d})`, gDay: "daytime now", gNight: "night now", gTwi: "dawn or dusk now", gCoord: (la, lo) => `${Math.abs(la).toFixed(0)}°${la >= 0 ? "N" : "S"} · ${Math.abs(lo).toFixed(0)}°${lo >= 0 ? "E" : "W"}`,
     gArrive: (n, c, d) => `Touched down on ${n} at ${c} (${d})`,
     warmCt: "{n} stars computed",
-    land: "Land", orbitUp: "Back to orbit", above: (n, a) => `Over ${n} · altitude ${a}`, windNow: (v) => ` · wind ${v} m/s`,
+    land: "Land", orbitUp: "Back to orbit", above: (n, a) => `Over ${n} · altitude ${a}`, windNow: (v) => ` · wind ${v} m/s`,
     wind: "Wind", windV: (v, storm) => `${v} m/s on average` + (storm ? " (dust storms)" : ""),
     tour: "Sightseeing", tourOn: "Sightseeing mode. Tap the screen or press any key to stop.",
     find: "Find by name", f_ph: "Star name (e.g. Aria / アリア)", f_go: "Search",
@@ -677,7 +779,7 @@ const I18N = {
     tagHab: "habitable?", tagLanded: "landed", whenAgo: (n, u) => n === 0 ? "just now" : `${n} ${u} ago`, whenU: ["min", "h", "days"],
     photo: "Photo mode", photoHint: "Drag to frame, then Shoot · Z for the telescope · Esc to leave", photoShoot: "Shoot", photoExit: "Done",
     photoEv: (v) => `Exposure ${v} EV`, evUp: "Brighter", evDown: "Darker", photoOk: "Photo saved", photoNo: "Could not save the photo", system: (n, d) => `${n} system · ${d} AU`,
-    res: (a, b) => `${a}% · bg ${b}%`, kly: " kly", ly: " ly",
+    res: (a, b) => `${a}% · bg ${b}%`, kly: " kly", ly: " ly",
     stopped: "Stopped", kms: (v) => `${v} km/s`, c: (v) => `${v} × light speed`,
     spec: (id, sub, Tk) => id === "gK" ? (Tk < 3900 ? "M giant" : "K giant") : id === "WD" ? "Type DA" : `Type ${id}${sub}`,
     cls: { M: ["Red dwarf", "A small, dim red star — the most common kind in the universe."], K: ["Orange dwarf", "A little smaller than the Sun, burning gently for a very long time."], G: ["Yellow dwarf", "The same type as our Sun."], F: ["Yellow-white star", "A little hotter and brighter than the Sun."], A: ["White star", "Shines a fierce white. Its life is far shorter than the Sun's."], B: ["Blue-white star", "Extremely hot and bright — easy to spot from far away."], O: ["Blue massive star", "One of the brightest stars in the universe. It burns out within a few million years."], gK: ["Red giant", "A star swollen at the end of its life. Its inner planets have been swallowed."], WD: ["White dwarf", "The burnt-out core of a star, no bigger than Earth."] },
@@ -4541,7 +4643,11 @@ function arrive() {
   const t = S.ap.tgt; S.ap = null; S.v = 0; S.thr = land ? 3 : 0; setThrUI();
   if (t.kind === "body" && sameSys(S.sys, t.sys)) setFrame(t.ref);
   Sound.arrive();
-  if (t.kind !== "point" && !Tour.on) toast(T("arrived")(targetName(t)));
+  if (t.kind === "point" || Tour.on) return;
+  if (PH.on && S.sel && sameTarget(S.sel, t) && !$("card").hidden) {
+    const c = $("card"); $("c-kind").dataset.arr = T("arrivedShort"); c.classList.add("arr");
+    clearTimeout(PH.arrT); PH.arrT = setTimeout(() => c.classList.remove("arr"), 2500);
+  } else toast(T("arrived")(targetName(t)));
 }
 
 // =====================================================================
@@ -4795,7 +4901,8 @@ addEventListener("keydown", (e) => {
   else if (k === "s" || k === "S") setThr(S.thr - 1);
   else if (k === "x" || k === "X") stopAll();
   else if (k === "Enter") { if (S.sel) engage(S.sel); }
-  else if (k === "Escape") { if (!$("finder").hidden) { closeFinder(); return; } if ($("p-how").hidden && $("p-log").hidden) select(null); $("p-how").hidden = true; $("p-log").hidden = true; }
+  else if (k === "Escape") { if (!$("finder").hidden) { closeFinder(); return; }
+    if (PH.on && ($("tele").classList.contains("open") || document.body.classList.contains("more"))) { teleOpen(false); setMore(false); return; } if ($("p-how").hidden && $("p-log").hidden) select(null); $("p-how").hidden = true; $("p-log").hidden = true; }
   else if (k === "n" || k === "N") goNearest();
   else if (k === "g" || k === "G") goGalaxy();
   else if (k === "t" || k === "T") cycleTime();
@@ -4857,6 +4964,8 @@ function firstTouch() {
   setTimeout(() => document.body.classList.add("compact"), 400);
 }
 setTimeout(() => document.body.classList.add("compact"), 16000);
+setTimeout(() => { if (PH.on) firstTouch(); }, 25000);
+{ let n = 0; document.querySelectorAll(".controls .dk").forEach((b) => b.addEventListener("click", () => { if (++n >= 2) firstTouch(); })); }
 
 // ---- selection
 function select(t) {
@@ -6037,6 +6146,7 @@ function updateRot(now) {
 function renderCard() {
   const t = S.sel, card = $("card");
   document.body.classList.toggle("has-card", !!t && t.kind !== "point");
+  document.body.classList.toggle("card-open", !!t && t.kind !== "point" && card.classList.contains("open"));
   if (!t || t.kind === "point") { card.hidden = true; return; }
   card.hidden = false;
   const facts = [], kids = $("c-kids");
@@ -6133,6 +6243,7 @@ function renderCard() {
     lb.hidden = false;
     lb.textContent = S.surf && sameRef(S.surf.ref, t.ref) ? T("orbitUp") : T("land");
   } else lb.hidden = true;
+  if (PH.on) { PH.pri = null; phPrimary(); }
 }
 // main gases (1% or more) and surface pressure in atmospheres
 function airStr(b) {
@@ -6157,8 +6268,11 @@ $("c-land").onclick = () => {
   if (S.surf && sameRef(S.surf.ref, t.ref)) engage(t); else engage(t, true);
   firstTouch();
 };
-$("c-more").onclick = () => { const c = $("card"), o = !c.classList.contains("open"); c.classList.toggle("open", o); $("c-more").setAttribute("aria-expanded", String(o)); $("c-more").textContent = o ? T("less_t") : T("more_t"); };
-$("b-more").onclick = () => { const o = !document.body.classList.contains("more"); document.body.classList.toggle("more", o); $("b-more").setAttribute("aria-expanded", String(o)); $("b-more").textContent = o ? T("more_close") : T("more"); };
+$("c-more").onclick = () => { const c = $("card"), o = !c.classList.contains("open"); c.classList.toggle("open", o); document.body.classList.toggle("card-open", o && !c.hidden); $("c-more").setAttribute("aria-expanded", String(o)); $("c-more").textContent = o ? T("less_t") : T("more_t"); };
+function setMore(o) { document.body.classList.toggle("more", o); $("b-more").setAttribute("aria-expanded", String(o)); setMoreLabel(); }
+function setMoreLabel() { const o = document.body.classList.contains("more"); $("b-more").textContent = o ? T("more_close") : T("more"); $("b-more").dataset.s = o ? T("sMoreClose") : T("sMore"); }
+$("b-more").onclick = () => setMore(!document.body.classList.contains("more"));
+$("c-name").onclick = () => { if (PH.on && !$("card").classList.contains("open")) $("c-more").click(); };
 
 let teleT = 0;
 // the season from the star's declination (its height over the equator) and which way it is moving
@@ -6173,6 +6287,9 @@ function updateTele(now) {
   const big = $("t-spd");
   big.firstChild.nodeValue = fmtSpeed(S.speed);
   big.lastChild.textContent = S.ap ? "AUTOPILOT → " + targetName(S.ap.tgt) : S.thr > 0 ? "THRUST" : "DRIFT";
+  const tl = $("tele"); tl.classList.toggle("ap", !!S.ap); tl.classList.toggle("idle", !S.ap && !S.hop && big.firstChild.nodeValue === fmtSpeed(0));
+  document.body.classList.toggle("thrust", !S.ap && !S.hop && S.thr > 0);
+  if (PH.on) phPrimary();
   const p = S.pos;
   $("t-pos").textContent = `${nf(p[0] / 1000, 2)} / ${nf(p[1] / 1000, 2)} / ${nf(p[2] / 1000, 2)}${T("kly")}`;
   $("t-gc").textContent = nf(Math.round(Math.hypot(p[0], p[1], p[2]))) + T("ly");
@@ -6185,7 +6302,7 @@ function updateTele(now) {
     const fr = S.frame ? bodyOf(S.sys, S.frame) : null;
     if (S.surf && S.surf.alt < 0.3) {
       const km = Math.max(groundAlt(), 0) * S.surf.b.R * KM_PER_AU;
-      $("t-sys").textContent = T("above")(S.surf.b.name, km < 1 ? nf(km * 1000, 0) + " m" : km < 1000 ? nf(km, 1) + " km" : jpBig(km) + " km")
+      $("t-sys").textContent = T(km < 1 && !S.hop ? "onGround" : "above")(S.surf.b.name, km < 1 ? nf(km * 1000, 0) + " m" : km < 1000 ? nf(km, 1) + " km" : jpBig(km) + " km")
         + (S.surf.b.atmo > 0 && S.surf.alt < 0.02 ? T("windNow")(nf(Math.round(S.gustWind || S.surf.b.wind))) : "");
     } else
     $("t-sys").textContent = fr ? T("nearBody")(fr.name) + seasonOf(fr, S.frame) : T("system")(S.sys.star.name, nf(len3(S.loc), 2));
@@ -6437,7 +6554,7 @@ function setTimeLabel() {      // an autopilot landing holds the clock to an hou
   const capped = S.ap && S.ap.land && landK() < TIMES[S.timeIx].k;
   $("b-time").firstChild.nodeValue = T("time")(capped ? T("timeLanding")(T("times")[0]) : T("times")[S.timeIx]);
 }
-function setGalLabel() { $("b-gal").firstChild.nodeValue = S.outside ? T("gal_back") : T("gal"); }
+function setGalLabel() { $("b-gal").firstChild.nodeValue = S.outside ? T("gal_back") : T("gal"); $("b-gal").dataset.s = S.outside ? T("sGalBack") : T("sGal"); }
 function setSndLabel() { $("b-snd").firstChild.nodeValue = Sound.on ? T("snd_off") : T("snd_on"); }
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -6448,9 +6565,9 @@ function applyLang() {
   $("how").innerHTML = T("howItems").map(([k, h, d]) => `<li><div class="k">${k}</div><div><h3>${h}</h3><p>${d}</p></div></li>`).join("");
   setTimeLabel(); setZoomLabel(); setEvLabel(); setGalLabel();
   if (!$("p-log").hidden) renderLog(); setSndLabel(); setThrUI(); rot.lang = null;
-  $("b-more").textContent = document.body.classList.contains("more") ? T("more_close") : T("more");
+  setMoreLabel();
   $("c-more").textContent = $("card").classList.contains("open") ? T("less_t") : T("more_t");
-  renderCard();
+  renderCard(); phText();
   teleT = 0;
 }
 $("b-lang").onclick = () => {
@@ -6458,6 +6575,63 @@ $("b-lang").onclick = () => {
   try { localStorage.setItem("starsea-lang", LANG); } catch (_) {}
   applyLang();
 };
+
+// ---- phones: one media query switches body.ph (see the CSS). Everything else reads PH.on
+function phText() {      // the words that differ on a touch screen
+  $("hint").textContent = PH.on ? T("hintTouch") : T("hint");
+  document.querySelector(".ph-hint").textContent = PH.on ? T("photoHintTouch") : T("photoHint");
+  $("b-near").dataset.s = T("sNear"); $("b-find").dataset.s = T("sFind"); $("b-tour").dataset.s = T("sTour");
+  PH.pri = null;
+}
+function setPh() {
+  PH.on = PH.q.matches;
+  document.body.classList.toggle("ph", PH.on);
+  const tl = $("tele");
+  if (PH.on) { tl.setAttribute("role", "button"); tl.tabIndex = 0; tl.setAttribute("aria-expanded", "false"); }
+  else { tl.removeAttribute("role"); tl.removeAttribute("tabindex"); tl.removeAttribute("aria-expanded"); teleOpen(false); }
+  phText(); Globe.rect = null;
+}
+function teleOpen(o) {
+  const tl = $("tele"); tl.classList.toggle("open", o); document.body.classList.toggle("tele-open", o);
+  if (PH.on) tl.setAttribute("aria-expanded", String(o));
+}
+$("tele").addEventListener("click", () => { if (PH.on) teleOpen(!$("tele").classList.contains("open")); });
+$("tele").addEventListener("keydown", (e) => { if (PH.on && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); teleOpen(!$("tele").classList.contains("open")); } });
+// a tap anywhere else closes what a tap opened (the readouts, the sheet)
+document.addEventListener("pointerdown", (e) => {
+  if (!PH.on) return;
+  if ($("tele").classList.contains("open") && !$("tele").contains(e.target)) teleOpen(false);
+  if (document.body.classList.contains("more") && !ctlEl.contains(e.target)) setMore(false);
+}, true);
+// the bar's one action: what you would do next with this target
+function phPrimary() {
+  const t = S.sel, el = $("c-pri");
+  let k = null;
+  if (t && t.kind !== "gal" && t.kind !== "point") {
+    const rel = targetRelLy(t), d = rel ? len3(rel) : Infinity;
+    const b = t.kind === "body" ? bodyOf(t.sys, t.ref) : null;
+    const landable = b && sameSys(S.sys, t.sys) && SOLID.has(b.type);
+    const near = b ? d < b.R * 10 * LY_PER_AU : t.kind === "star" || t.kind === "comp" ? d < (t.kind === "comp" ? t.sys.comp.rad : t.star.rad) * 60 * LY_PER_AU : t.kind === "bh" ? d < BH_RS_LY * 60 : false;
+    if (S.ap && sameTarget(S.ap.tgt, t) || S.hop) k = "stop";
+    else if (landable && S.surf && sameRef(S.surf.ref, t.ref)) k = "orbitUp";
+    else if (landable && near) k = "land";
+    else if (!near) k = "go";
+  }
+  const pri = (k === "go" || k === "land") && !$("globe").classList.contains("big");
+  if (PH.on && t) { $("c-go").hidden = t.kind === "gal" || k !== "go"; }
+  if (k === PH.pri && pri === PH.priE) return; PH.pri = k; PH.priE = pri;
+  el.hidden = !k; if (k) el.textContent = T(k); el.classList.toggle("primary", pri);
+}
+$("c-pri").onclick = () => {
+  const t = S.sel; if (!t) return;
+  if (PH.pri === "stop") { if (S.hop) cancelHop(); else halt(); }
+  else if (PH.pri === "land") engage(t, true);
+  else engage(t);
+  PH.pri = null; phPrimary(); firstTouch();
+};
+$("f-x").onclick = () => closeFinder();
+if (!document.fullscreenEnabled) $("b-fs").hidden = true;     // iPhone Safari has no fullscreen for pages
+PH.q.addEventListener("change", setPh);
 
 // =====================================================================
 // search by name: scan cells from the current location in order of distance and find stars whose name matches
@@ -6569,11 +6743,11 @@ function renderFindResults(j = findJob) {
   }
 }
 function openFinder() {
-  $("finder").hidden = false;
+  $("finder").hidden = false; document.body.classList.add("finding"); setMore(false);
   const q = $("f-q"); q.focus(); q.select();
   firstTouch();
 }
-function closeFinder() { $("finder").hidden = true; $("f-q").blur(); }
+function closeFinder() { $("finder").hidden = true; document.body.classList.remove("finding"); $("f-q").blur(); }
 $("b-find").onclick = () => ($("finder").hidden ? openFinder() : closeFinder());
 $("f-form").onsubmit = (e) => { e.preventDefault(); startFind($("f-q").value); };
 
@@ -6586,7 +6760,7 @@ function startTour() {
   Tour.on = true; Tour.phase = "settle"; Tour.t0 = performance.now(); Tour.count = 0; Tour.moveOn = false;
   closeFinder();
   document.body.classList.add("hide-ui");
-  toast(T("tourOn"));
+  toast(T(PH.on ? "tourOnTouch" : "tourOn"));
 }
 function stopTour() {
   if (!Tour.on) return;
@@ -6776,13 +6950,17 @@ function spotInfo(b, bp, l) {  // what a spot is like: [coordinates, sea or heig
   else if (b.type === 3) what = T("gElev")(nf(Math.max(0, Math.round((groundJ(b, l) - b.sea) * AMP[3] * b.R * KM_PER_AU * 100) * 10)));
   return [T("gCoord")(la, lo), what, tod];
 }
+// on a phone the globe rests as a small disc; a tap opens it (and it opens by itself the first time)
+const globeMini = () => PH.on && !$("globe").classList.contains("big");
+function globeBig(o) { $("globe").classList.toggle("big", o); Globe.rect = null; }
 function globeShow(on) {
   Globe.vis = on; $("globe").hidden = !on; Globe.rect = null;
-  if (!on) return;
+  if (!on) { globeBig(false); return; }
   if (!sameRef(Globe.ref, S.surf.ref)) { Globe.ref = S.surf.ref; Globe.pin = null; Globe.land = null; }
   if (!Globe.pin) Globe.c = hereLocal();
   let seen = true; try { seen = !!localStorage.getItem("ss-globe"); localStorage.setItem("ss-globe", "1"); } catch (e) { }
   if (!seen) {      // the first time: draw the eye to it once
+    if (PH.on) { globeBig(true); Globe.tipFull = performance.now() + 6000; }
     const v = $("g-view"); v.classList.add("pulse"); setTimeout(() => v.classList.remove("pulse"), 5000);
     setTimeout(() => { if (Globe.vis && !S.hop) toast(T("gHello")); }, 2600);
   }
@@ -6834,7 +7012,7 @@ function updateGlobe(dt) {
   let tip;
   if (S.hop) tip = S.hop.cancel ? T("gDown") : T("gFly");
   else if (Globe.pin) tip = spotInfo(b, S.surf.bp, Globe.pin).filter(Boolean).join("\n");
-  else tip = $("g-view").matches(":focus-visible") ? T("gKeys") : T("gTip");
+  else tip = $("g-view").matches(":focus-visible") ? T("gKeys") : PH.on && !(performance.now() < Globe.tipFull) ? T("gTip").split("\n")[0] : T("gTip");
   if ($("g-tip").textContent !== tip) $("g-tip").textContent = tip;
   // buttons: land / (at sea) the nearest land or the sea itself / while flying, stop
   const go = $("g-go"), alt = $("g-alt");
@@ -6862,16 +7040,17 @@ function globePin(l) {
   const view = $("g-view");
   view.addEventListener("pointerdown", (e) => {
     e.stopPropagation(); view.setPointerCapture(e.pointerId); view.classList.add("drag");
-    Globe.drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false };
+    Globe.drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, mini: globeMini() };
   });
   view.addEventListener("pointermove", (e) => {
-    const d = Globe.drag; if (!d || !S.surf) return;
+    const d = Globe.drag; if (!d || !S.surf || d.mini) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
     if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 4) d.moved = true;
     if (d.moved) globeTurn(dx, dy);
   });
   const end = (e) => {
     const d = Globe.drag; Globe.drag = null; view.classList.remove("drag");
+    if (d && d.mini) { if (e.type !== "pointercancel") globeBig(true); return; }
     if (!d || d.moved || !S.surf || S.hop || e.type === "pointercancel") return;
     const r = view.getBoundingClientRect();
     globePin(globeHit(S.surf.b, e.clientX - r.left, e.clientY - r.top, r.width));
@@ -6883,6 +7062,7 @@ function globePin(l) {
   view.addEventListener("keydown", (e) => {
     if (!S.surf || e.metaKey || e.ctrlKey || e.altKey) return;
     const st = 14, k = e.key;
+    if (globeMini()) { if (k === "Enter" || k === " ") { e.preventDefault(); e.stopPropagation(); globeBig(true); } return; }
     if (k === "ArrowLeft") globeTurn(st, 0); else if (k === "ArrowRight") globeTurn(-st, 0);
     else if (k === "ArrowUp") globeTurn(0, st); else if (k === "ArrowDown") globeTurn(0, -st);
     else if ((k === "Enter" || k === " ") && !S.hop) { const s = view.clientWidth; globePin(globeHit(S.surf.b, s / 2, s / 2, s)); }
@@ -6892,6 +7072,8 @@ function globePin(l) {
     e.preventDefault(); e.stopPropagation();
   });
   $("g-home").addEventListener("pointerdown", (e) => e.stopPropagation());
+  $("g-min").addEventListener("pointerdown", (e) => e.stopPropagation());
+  $("g-min").onclick = () => globeBig(false);
   $("g-home").onclick = () => { if (S.surf) Globe.c = hereLocal(); };
   $("g-go").onclick = () => {
     if (S.hop) { cancelHop(); return; }
@@ -6950,6 +7132,7 @@ function hopStep(dt, now) {
   }
   if (p >= 1) {
     S.hop = null; setFrame(h.ref); Globe.pin = null; Globe.land = null; Sound.arrive();
+    if (PH.on) globeBig(false);
     const [co, what, tod] = spotInfo(b, bp, h.z);
     toast(h.cancel ? T("gStopped")(b.name, [what, tod].filter(Boolean).join(" · ")) : T("gArrive")(b.name, co, [what, tod].filter(Boolean).join(" · ")));
   }
@@ -7218,6 +7401,7 @@ function loop(now) {
 // =====================================================================
 if (!loadLink()) startDefault();
 applyLang();
+setPh();
 // also move there when the link is changed while staying on the same page
 addEventListener("hashchange", () => {
   const L = parseLink(); if (!L) return;        // a broken link leaves everything as it was
