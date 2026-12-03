@@ -2,11 +2,17 @@
 
 English | [日本語](README.ja.md)
 
+![Planet Aria b seen from orbit, with a red nebula behind it](images/hero.jpg)
+
 **▶ https://sawapi.github.io/starsea/**
 
 A whole galaxy to travel, running in your browser. Fly to any of its 25 billion stars, tour their planets, and drop down to skim the ground.
 
 Nothing is stored. Stars, planets, terrain, sky and sound are all computed from coordinates on the spot, so anyone who goes to the same place meets the same stars. It is a single HTML file with nothing to install.
+
+| | | |
+|---|---|---|
+| ![The galaxy seen from outside](images/galaxy.jpg) | ![Sunset on a desert world](images/desert-sunset.jpg) | ![Mountains on an ice world](images/ice-mountains.jpg) |
 
 ## Controls
 
