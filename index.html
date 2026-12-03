@@ -348,9 +348,6 @@ body.on-ground .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 
 .how h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 500; }
 .how p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--ink-dim); }
 .how code { font-family: var(--f-mono); font-size: 11.5px; color: var(--sea); }
-pre.src { margin: 0; font-family: var(--f-mono); font-size: 11px; line-height: 1.6; color: rgba(241,238,232,.82); white-space: pre; }
-pre.src .c { color: #8f9fb3; font-style: italic; }
-pre.src .h { color: var(--ember); display: block; margin: 18px 0 6px; font-style: normal; }
 
 #err { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 24px; font-size: 15px; line-height: 1.8; color: var(--ink-dim); z-index: 9; }
 
@@ -558,11 +555,6 @@ body.rot-on .title { opacity: 0; }
   <div class="body"><ol class="how" id="how"></ol></div>
 </aside>
 
-<aside class="panel" id="p-src" hidden data-i18n-aria="src_aria" aria-label="シェーダーのソース">
-  <header><h2 data-i18n="src_title">ソース</h2><p id="src-meta">GLSL ES 3.0</p></header>
-  <button class="chip close" data-close="p-src" data-i18n="close">閉じる</button>
-  <div class="body"><pre class="src" id="src"></pre></div>
-</aside>
 
 <div id="err" hidden></div>
 
@@ -600,7 +592,7 @@ const I18N = {
     f_never: "この名前の星は、どこにも生まれません。名前に使う音の表にない音（小さい「ッ」や「ヲ」など）が入っているか、音の数が 2〜4 個ではないためです。",
     f_bad: "カタカナかひらがな、またはローマ字で入れてください。",
     how: "仕組み", src: "ソースを見る", hide: "表示を隠す", fs: "全画面", close: "閉じる", lang: "English",
-    how_title: "仕組み", how_sub: "HOW THE SKY IS MADE", src_title: "ソース", src_aria: "シェーダーのソース",
+    how_title: "仕組み", how_sub: "HOW THE SKY IS MADE",
     time: (x) => `時の流れ ${x}`, timeLanding: (x) => `${x}（着陸中）`, times: ["1 時間/秒", "1 日/秒", "1 週間/秒", "1 か月/秒", "1 年/秒", "止める"],
     thrust: (p) => `推力 ${p}%`,
     region: (n) => `${n}宙域`, outside: "銀河の外", between: "星と星のあいだ", nearBH: (r, k) => `ブラックホールから ${r} Rs · 時計 ${k} 倍`,
@@ -637,7 +629,6 @@ const I18N = {
     noGL: "この端末のブラウザでは WebGL2 が使えないため、宇宙を描画できません。別のブラウザか端末で開いてください。",
     noShader: "シェーダーのコンパイルに失敗しました。GPU ドライバが対応していない可能性があります。",
     lost: "GPU の描画コンテキストが失われました。ページを再読み込みしてください。",
-    srcParts: ["共通：ノイズと星の見え方", "銀河の光", "遠い星の粒と他の銀河", "近くの星（頂点）", "近くの星（画素）", "星系"], lines: (n) => `${n} 行`,
     howItems: [
       ["WHAT IS<br>THIS", "これはなに", "ブラウザの中を旅する、銀河ひとつ分の宇宙です。約 250 億の星のどれへでも飛んで行き、惑星をめぐり、地表すれすれまで降りられます。星も惑星も地形も空も音も、保存されたデータは使わず、その場で数式から作っています。だから同じ場所へ行けば、だれが開いても同じ星に出会えます。インストールは要りません。ここから下は、それをどう作っているかの説明です。"],
       ["ONE<br>FORMULA", "銀河はひとつの式", "渦巻きの腕、中心の棒、塵の帯、赤やシアンに光る星雲を、座標を入れると光と塵の量が返る関数として書いています。画素ごとに視線に沿って最大 192 歩たどり、星と星雲の光を足し、塵で暗くします（塵は青い光ほど強く吸うので、帯が赤茶けます）。歩幅は近くで細かく、遠くで粗く。ほぼ止まっている間（星系の中など）は、全方向の景色を少しずつ焼き付けた画像（キューブマップ）を引くだけにして、見回しても重くならず、ざらつきも出ないようにしています。"],
@@ -676,7 +667,7 @@ const I18N = {
     f_never: "No star anywhere has this name. It uses a sound that is not in the name table (such as a doubled consonant), or it does not have 2–4 syllables.",
     f_bad: "Type the name in Japanese kana or in Latin letters.",
     how: "How it works", src: "View source", hide: "Hide UI", fs: "Fullscreen", close: "Close", lang: "日本語",
-    how_title: "How it works", how_sub: "HOW THE SKY IS MADE", src_title: "Source", src_aria: "Shader source",
+    how_title: "How it works", how_sub: "HOW THE SKY IS MADE",
     time: (x) => `Time ${x}`, timeLanding: (x) => `${x} (landing)`, times: ["1 hour/s", "1 day/s", "1 week/s", "1 month/s", "1 year/s", "paused"],
     thrust: (p) => `Thrust ${p}%`,
     region: (n) => `${n} Reach`, outside: "Outside the galaxy", between: "Interstellar space", nearBH: (r, k) => `${r} Rs from the black hole · clock ×${k}`,
@@ -713,7 +704,6 @@ const I18N = {
     noGL: "This browser cannot use WebGL2, so the universe cannot be drawn. Please try another browser or device.",
     noShader: "The shaders failed to compile. Your GPU driver may not support them.",
     lost: "The GPU context was lost. Please reload the page.",
-    srcParts: ["Common: noise and how stars look", "Galaxy light", "Distant stars and other galaxies", "Nearby stars (vertex)", "Nearby stars (pixel)", "Star systems"], lines: (n) => `${n} lines`,
     howItems: [
       ["WHAT IS<br>THIS", "What is this", "A whole galaxy to travel, running in your browser. Fly to any of its 25 billion stars, tour their planets and drop down to skim the ground. Stars, planets, terrain, sky and sound use no stored data: all of it is computed from formulas on the spot, so anyone who goes to the same place meets the same stars. There is nothing to install. The rest of this page explains how it is made."],
       ["ONE<br>FORMULA", "The galaxy is one formula", "Spiral arms, the central bar, dust lanes and glowing red and cyan nebulae are written as a function that returns the light and dust at any coordinate. For every pixel we march up to 192 steps along the line of sight, adding the light of stars and nebulae and dimming it by dust (dust absorbs blue light more, so the band turns reddish brown). Steps are fine nearby and coarse far away. Whenever you are nearly still (inside a star system, say), the view in every direction is baked little by little into a cube map and simply looked up, so looking around stays smooth and free of grain."],
@@ -4805,7 +4795,7 @@ addEventListener("keydown", (e) => {
   else if (k === "s" || k === "S") setThr(S.thr - 1);
   else if (k === "x" || k === "X") stopAll();
   else if (k === "Enter") { if (S.sel) engage(S.sel); }
-  else if (k === "Escape") { if (!$("finder").hidden) { closeFinder(); return; } if ($("p-how").hidden && $("p-src").hidden && $("p-log").hidden) select(null); $("p-how").hidden = true; $("p-src").hidden = true; $("p-log").hidden = true; }
+  else if (k === "Escape") { if (!$("finder").hidden) { closeFinder(); return; } if ($("p-how").hidden && $("p-log").hidden) select(null); $("p-how").hidden = true; $("p-log").hidden = true; }
   else if (k === "n" || k === "N") goNearest();
   else if (k === "g" || k === "G") goGalaxy();
   else if (k === "t" || k === "T") cycleTime();
@@ -6436,20 +6426,10 @@ document.querySelectorAll("[data-lf]").forEach((b) => b.onclick = () => { Log.fi
 $("log-clear").onclick = () => { if (confirm(T("logClearQ"))) { Log.list = []; logSave(); renderLog(); } };
 const toggleFS = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (_) {} };
 $("b-fs").onclick = toggleFS;
-function openPanel(id) { ["p-how", "p-src"].forEach((p) => { $(p).hidden = p !== id ? true : !$(p).hidden; }); }
-$("b-how").onclick = () => openPanel("p-how");
-$("b-src").onclick = () => openPanel("p-src");
+$("b-how").onclick = () => { $("p-how").hidden = !$("p-how").hidden; };
+// the whole page is one file, published as index.html of the public repo
+$("b-src").onclick = () => window.open("https://github.com/sawapi/starsea/blob/main/index.html", "_blank", "noopener");
 document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => { $(b.dataset.close).hidden = true; });
-function fillSource() {
-  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const part = (title, src) => `<span class="h">// ${title}</span>` + esc(src.trim()).replace(/(\/\/[^\n]*)/g, '<span class="c">$1</span>');
-  $("src").innerHTML = [
-    part(T("srcParts")[0], COMMON), part(T("srcParts")[1], FS_BG), part(T("srcParts")[2], FS_COMP),
-    part(T("srcParts")[3], VS_STAR), part(T("srcParts")[4], FS_STAR), part(T("srcParts")[5], FS_SYS),
-  ].join("\n");
-  const lines = (COMMON + FS_BG + FS_COMP + VS_STAR + FS_STAR + FS_SYS).split("\n").length;
-  $("src-meta").textContent = `GLSL ES 3.0 · ${T("lines")(lines)}`;
-}
 
 // ---- language switching
 function setZoomLabel() { $("b-zoom").firstChild.nodeValue = T("zoom")(zoomT); $("ph-zoom").textContent = T("zoom")(zoomT); }
@@ -6467,7 +6447,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = T(el.dataset.i18nPh); el.setAttribute("aria-label", T(el.dataset.i18nPh)); });
   $("how").innerHTML = T("howItems").map(([k, h, d]) => `<li><div class="k">${k}</div><div><h3>${h}</h3><p>${d}</p></div></li>`).join("");
   setTimeLabel(); setZoomLabel(); setEvLabel(); setGalLabel();
-  if (!$("p-log").hidden) renderLog(); setSndLabel(); setThrUI(); fillSource(); rot.lang = null;
+  if (!$("p-log").hidden) renderLog(); setSndLabel(); setThrUI(); rot.lang = null;
   $("b-more").textContent = document.body.classList.contains("more") ? T("more_close") : T("more");
   $("c-more").textContent = $("card").classList.contains("open") ? T("less_t") : T("more_t");
   renderCard();
