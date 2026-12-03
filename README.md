@@ -1,5 +1,7 @@
 # Endless Starsea (果てなき星海)
 
+English | [日本語](README.ja.md)
+
 **▶ https://sawapi.github.io/starsea/**
 
 A whole galaxy to travel, running in your browser. Fly to any of its 25 billion stars, tour their planets, and drop down to skim the ground.
